@@ -1,136 +1,266 @@
-import { useEffect, useState } from "react";
-import { BtnLink } from "./Button";
-import { useT } from "@/lib/i18n";
-import { Link } from "@tanstack/react-router";
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
 
-function fmtTime(tz: string, locale: string) {
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      timeZone: tz,
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date());
-  } catch {
-    return "--:--";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-steel: var(--steel);
+  --color-ink: var(--ink);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Brand palette derived from TC Web logo */
+  --navy-deep: oklch(0.22 0.06 254);   /* #0d1f3c-ish */
+  --navy: oklch(0.32 0.09 254);        /* deep primary blue */
+  --steel: oklch(0.55 0.11 250);       /* accent blue */
+  --ink: oklch(0.14 0.03 254);         /* near-black bg */
+
+  --background: oklch(0.985 0.005 250);
+  --foreground: oklch(0.16 0.03 254);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.03 254);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.03 254);
+  --primary: oklch(0.32 0.09 254);
+  --primary-foreground: oklch(0.985 0.005 250);
+  --secondary: oklch(0.95 0.01 250);
+  --secondary-foreground: oklch(0.22 0.06 254);
+  --muted: oklch(0.95 0.01 250);
+  --muted-foreground: oklch(0.45 0.02 254);
+  --accent: oklch(0.55 0.11 250);
+  --accent-foreground: oklch(0.985 0.005 250);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.9 0.01 250);
+  --input: oklch(0.9 0.01 250);
+  --ring: oklch(0.55 0.11 250);
+}
+
+.dark {
+  --background: oklch(0.14 0.03 254);
+  --foreground: oklch(0.98 0.005 250);
+  --card: oklch(0.2 0.04 254);
+  --card-foreground: oklch(0.98 0.005 250);
+  --popover: oklch(0.2 0.04 254);
+  --popover-foreground: oklch(0.98 0.005 250);
+  --primary: oklch(0.55 0.11 250);
+  --primary-foreground: oklch(0.14 0.03 254);
+  --secondary: oklch(0.24 0.05 254);
+  --secondary-foreground: oklch(0.98 0.005 250);
+  --muted: oklch(0.24 0.05 254);
+  --muted-foreground: oklch(0.7 0.02 250);
+  --accent: oklch(0.55 0.11 250);
+  --accent-foreground: oklch(0.14 0.03 254);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.55 0.11 250);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 
-export function Hero() {
-  const { t, meta } = useT();
-  const [time, setTime] = useState(() => fmtTime(meta.timezone, meta.locale));
+/* Signature grid overlay used on dark sections */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
 
-  useEffect(() => {
-    const tick = () => setTime(fmtTime(meta.timezone, meta.locale));
-    tick();
-    const id = setInterval(tick, 20_000);
-    return () => clearInterval(id);
-  }, [meta.timezone, meta.locale]);
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(to right, oklch(0 0 0 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
 
-  return (
-    <section
-      id="top"
-      className="relative min-h-screen overflow-hidden bg-[color:var(--ink)] text-white"
-    >
-      <div className="absolute inset-0 bg-grid opacity-60" />
-      <div className="absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-accent/20 blur-[140px] float-slow" />
-      <div className="absolute -bottom-40 -left-20 h-[520px] w-[520px] rounded-full bg-[color:var(--navy)]/60 blur-[140px] float-slow" style={{ animationDelay: "-3s" }} />
+@utility text-gradient {
+  background: linear-gradient(120deg, var(--color-foreground) 0%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-32 md:pt-40 pb-20 md:pb-24 grid lg:grid-cols-[80px_1fr_420px] gap-8 md:gap-10 items-center">
-        <aside className="hidden lg:flex flex-col items-center gap-6 h-full pt-6 reveal-fade">
-          <div className="rotate-180 [writing-mode:vertical-rl] text-[10px] tracking-[0.4em] uppercase text-white/50">
-            TC Web / 2026
-          </div>
-          <div className="w-px flex-1 bg-gradient-to-b from-white/20 via-white/5 to-transparent" />
-          <div className="text-[10px] tracking-[0.3em] text-white/40">01</div>
-        </aside>
+@utility glow {
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.06),
+    0 20px 60px -20px oklch(0.55 0.11 250 / 0.45);
+}
 
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70 reveal-up">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-            {t("hero.badge")}
-          </div>
+@utility marquee {
+  animation: marquee 40s linear infinite;
+}
 
-          <h1 className="mt-6 font-display text-[2.5rem] sm:text-5xl md:text-7xl font-semibold leading-[0.95] tracking-tight">
-            <span className="block reveal-up" style={{ animationDelay: "80ms" }}>{t("hero.title1")}</span>
-            <span className="block reveal-up" style={{ animationDelay: "180ms" }}>
-              {t("hero.title2")} <span className="text-accent">{t("hero.title2b")}</span>
-            </span>
-            <span className="block text-white/50 reveal-up" style={{ animationDelay: "280ms" }}>{t("hero.title3")}</span>
-          </h1>
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
 
-          <p className="mt-6 md:mt-8 max-w-xl text-base md:text-lg text-white/70 leading-relaxed reveal-up" style={{ animationDelay: "380ms" }}>
-            {t("hero.sub")}
-          </p>
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-12px); }
+}
+@utility float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
 
-          <div className="mt-8 md:mt-10 flex flex-wrap items-center gap-3 reveal-up" style={{ animationDelay: "480ms" }}>
-            <Link to="/contact" className="contents">
-              <BtnLink variant="light" size="lg" withArrow>
-                {t("hero.cta.primary")}
-              </BtnLink>
-            </Link>
-            <Link to="/services" className="contents">
-              <BtnLink
-                variant="secondary"
-                size="lg"
-                className="!border-white/20 !text-white hover:!bg-white/10 hover:!text-white hover:!border-white/40"
-              >
-                {t("hero.cta.secondary")}
-              </BtnLink>
-            </Link>
-          </div>
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@utility reveal {
+  animation: reveal-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility reveal-up {
+  animation: reveal-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
-          <dl className="mt-12 md:mt-16 grid grid-cols-3 gap-4 sm:gap-6 max-w-lg reveal-up" style={{ animationDelay: "600ms" }}>
-            <div className="border-l border-white/10 pl-3 sm:pl-4">
-              <dt className="font-display text-lg sm:text-xl text-white tabular-nums">{time}</dt>
-              <dd className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider mt-1">
-                {t("hero.stat.local")} {meta.country}
-              </dd>
-            </div>
-            <div className="border-l border-white/10 pl-3 sm:pl-4">
-              <dt className="font-display text-lg sm:text-xl text-white">3</dt>
-              <dd className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider mt-1">{t("hero.stat.services")}</dd>
-            </div>
-            <div className="border-l border-white/10 pl-3 sm:pl-4">
-              <dt className="font-display text-lg sm:text-xl text-white">100%</dt>
-              <dd className="text-[10px] sm:text-xs text-white/50 uppercase tracking-wider mt-1">{t("hero.stat.custom")}</dd>
-            </div>
-          </dl>
-        </div>
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@utility reveal-fade {
+  animation: reveal-fade 1.2s ease-out both;
+}
 
-        <div className="hidden lg:block relative reveal-up" style={{ animationDelay: "300ms" }}>
-          <div className="relative aspect-square rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-transparent p-10 float-slow">
-            <div className="absolute inset-0 rounded-3xl bg-grid opacity-40" />
-            <img
-              src="/tc-icon.png"
-              alt="TC Web"
-              className="relative h-full w-full object-contain drop-shadow-[0_20px_60px_rgba(80,140,220,0.35)]"
-            />
-            <div className="absolute -bottom-4 -right-4 rounded-2xl bg-accent text-white px-4 py-3 text-xs font-medium shadow-2xl">
-              <div className="opacity-70 uppercase tracking-wider text-[10px]">Studio</div>
-              <div>Can &amp; Tristan</div>
-            </div>
-          </div>
-        </div>
-      </div>
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+}
+@utility page-in {
+  animation: page-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
-      <div className="relative border-y border-white/10 bg-white/[0.02] py-6 overflow-hidden">
-        <div className="flex whitespace-nowrap marquee gap-16 text-white/40 text-sm uppercase tracking-[0.3em]">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-16 shrink-0">
-              <span>Websites</span><span>·</span>
-              <span>AI Chatbots</span><span>·</span>
-              <span>Automation</span><span>·</span>
-              <span>Cyprus</span><span>·</span>
-              <span>Restaurants</span><span>·</span>
-              <span>Cafés</span><span>·</span>
-              <span>Gyms</span><span>·</span>
-              <span>Coaches</span><span>·</span>
-              <span>Studios</span><span>·</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+/* Logo glow on hover */
+@keyframes logo-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  50%      { filter: drop-shadow(0 0 18px oklch(0.55 0.14 250 / 0.75)); }
+}
+@utility logo-glow-hover {
+  transition: filter 0.4s ease, transform 0.4s ease;
+}
+.logo-glow-hover:hover {
+  animation: logo-glow 1.6s ease-in-out infinite;
+  transform: scale(1.06) rotate(-2deg);
+}
+
+/* Gradient shimmer on text */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@utility shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--color-foreground) 0%,
+    var(--color-accent) 45%,
+    var(--color-foreground) 90%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* Ambient orb */
+@keyframes orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(30px, -20px) scale(1.08); }
+}
+@utility orb-drift {
+  animation: orb-drift 12s ease-in-out infinite;
+}
+
+/* Underline sweep for nav links */
+@utility link-sweep {
+  position: relative;
+}
+.link-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.link-sweep:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Cursor spotlight */
+@utility spotlight {
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 50%),
+    oklch(0.55 0.14 250 / 0.14),
+    transparent 40%
   );
 }
+
+/* Tilt on hover */
+@utility tilt-hover {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tilt-hover:hover {
+  transform: perspective(800px) rotateX(2deg) rotateY(-3deg) translateY(-4px);
+}
+
+/* Count-up base */
+@keyframes count-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@utility count-in {
+  animation: count-in 0.8s ease-out both;
+}
+

@@ -1,92 +1,76 @@
-import { Link } from "@tanstack/react-router";
-import { useT } from "@/lib/i18n";
-import { BtnLink } from "./Button";
-import { Reveal } from "./Reveal";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-type ServiceCfg = { n: string; key: "web" | "bot" | "auto"; points: string[] };
-const cfg: ServiceCfg[] = [
-  { n: "01", key: "web", points: ["Custom Design", "SEO", "Mobile-first", "CMS"] },
-  { n: "02", key: "bot", points: ["24/7 Support", "Multi-Channel", "Trained on you", "Human handover"] },
-  { n: "03", key: "auto", points: ["CRM & Email Flows", "Reports & Invoices", "Integrations", "Custom Scripts"] },
-];
+type Variant = "primary" | "secondary" | "ghost" | "light";
+type Size = "sm" | "md" | "lg";
 
-export function Services({ compact = false }: { compact?: boolean }) {
-  const { t } = useT();
+const base =
+  "group relative inline-flex items-center justify-center gap-2.5 rounded-full font-medium tracking-tight transition-[transform,background-color,color,border-color,box-shadow] duration-300 ease-out outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap select-none";
+
+const sizes: Record<Size, string> = {
+  sm: "h-9 px-4 text-[13px]",
+  md: "h-11 px-6 text-[14px]",
+  lg: "h-14 px-8 text-[15px]",
+};
+
+const variants: Record<Variant, string> = {
+  primary:
+    "bg-[color:var(--ink)] text-white border border-[color:var(--ink)] shadow-[0_10px_30px_-14px_oklch(0.14_0.03_254_/_0.55)] hover:bg-accent hover:border-accent hover:shadow-[0_18px_40px_-14px_oklch(0.55_0.11_250_/_0.55)] hover:-translate-y-0.5 active:translate-y-0",
+  secondary:
+    "bg-transparent text-foreground border border-border hover:border-[color:var(--ink)] hover:bg-[color:var(--ink)] hover:text-white",
+  ghost:
+    "bg-transparent text-foreground hover:bg-foreground/5",
+  light:
+    "bg-white text-[color:var(--ink)] border border-white/60 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.4)] hover:bg-accent hover:text-white hover:border-accent hover:-translate-y-0.5 active:translate-y-0",
+};
+
+function Arrow() {
   return (
-    <section id="services" className="relative py-24 md:py-32 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-8 mb-12 md:mb-16">
-            <div className="max-w-2xl">
-              <div className="text-xs uppercase tracking-[0.3em] text-accent mb-4">{t("services.eyebrow")}</div>
-              <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-semibold text-foreground">
-                {compact ? t("home.highlights.title") : t("services.title")}
-              </h2>
-            </div>
-            <p className="max-w-sm text-muted-foreground">
-              {compact ? t("home.highlights.sub") : t("services.sub")}
-            </p>
-          </div>
-        </Reveal>
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+    >
+      <path d="M4 10h11m0 0-4.5-4.5M15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-        <div className="grid md:grid-cols-3 gap-px bg-border rounded-2xl overflow-hidden border border-border">
-          {cfg.map((s, i) => (
-            <Reveal key={s.n} delay={i * 120}>
-              <article
-                className="group relative bg-card p-8 md:p-10 h-full transition-all duration-500 hover:bg-[color:var(--ink)] hover:text-white"
-              >
-                <div className="flex items-center justify-between mb-8">
-                  <span className="font-display text-sm text-muted-foreground group-hover:text-white/50 transition-colors">
-                    {s.n}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-accent">
-                    {t(`services.${s.key}.tag`)}
-                  </span>
-                </div>
+type CommonProps = {
+  variant?: Variant;
+  size?: Size;
+  withArrow?: boolean;
+  children: ReactNode;
+  className?: string;
+};
 
-                <h3 className="font-display text-2xl md:text-3xl font-semibold mb-4">{t(`services.${s.key}.title`)}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground group-hover:text-white/70 transition-colors mb-8">
-                  {t(`services.${s.key}.desc`)}
-                </p>
+export function Btn({
+  variant = "primary",
+  size = "md",
+  withArrow = false,
+  children,
+  className = "",
+  ...rest
+}: CommonProps & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...rest}>
+      <span>{children}</span>
+      {withArrow && <Arrow />}
+    </button>
+  );
+}
 
-                <ul className="space-y-2.5 border-t border-border group-hover:border-white/10 pt-6">
-                  {s.points.map((p) => (
-                    <li key={p} className="flex items-center gap-3 text-sm">
-                      <span className="h-px w-4 bg-accent" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-10 flex flex-wrap items-center gap-4">
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-accent group-hover:text-white transition-colors"
-                  >
-                    {t("services.cta")} <span className="transition-transform group-hover:translate-x-1">→</span>
-                  </Link>
-                  <Link
-                    to="/pricing"
-                    className="inline-flex items-center gap-2 text-sm text-muted-foreground group-hover:text-white/60 transition-colors"
-                  >
-                    {t("services.seePricing")}
-                  </Link>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-
-        {compact && (
-          <div className="mt-12 flex justify-center">
-            <Link to="/services" className="contents">
-              <BtnLink variant="secondary" size="lg" withArrow>
-                {t("nav.services")}
-              </BtnLink>
-            </Link>
-          </div>
-        )}
-      </div>
-    </section>
+export function BtnLink({
+  variant = "primary",
+  size = "md",
+  withArrow = false,
+  children,
+  className = "",
+  ...rest
+}: CommonProps & AnchorHTMLAttributes<HTMLAnchorElement>) {
+  return (
+    <a className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...rest}>
+      <span>{children}</span>
+      {withArrow && <Arrow />}
+    </a>
   );
 }

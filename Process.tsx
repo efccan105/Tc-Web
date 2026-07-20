@@ -1,43 +1,58 @@
-import { Link } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
-import { BtnLink } from "./Button";
-import { Reveal } from "./Reveal";
 
-export function CTABand() {
-  const { t } = useT();
+const industriesDE = [
+  { t: "Restaurants", d: "Menü, Reservierungen, Bewertungen" },
+  { t: "Cafés", d: "Öffnungszeiten, Bestellungen, Loyalty" },
+  { t: "Gyms & Studios", d: "Trainerprofile, Kursplan, Anmeldung" },
+  { t: "Coaches", d: "Programme, Buchungen, Community" },
+  { t: "Firmen", d: "Corporate Sites, Portale, Automation" },
+  { t: "Eisdielen", d: "Sorten, Standorte, Saison-Kampagnen" },
+  { t: "Handwerk", d: "Referenzen, Angebote, Terminierung" },
+  { t: "Startups", d: "Landing Pages, MVPs, Wachstum" },
+];
+const industriesEN = [
+  { t: "Restaurants", d: "Menu, reservations, reviews" },
+  { t: "Cafés", d: "Hours, orders, loyalty" },
+  { t: "Gyms & Studios", d: "Trainers, class schedules, sign-ups" },
+  { t: "Coaches", d: "Programs, bookings, community" },
+  { t: "Companies", d: "Corporate sites, portals, automation" },
+  { t: "Ice cream shops", d: "Flavors, locations, seasonal" },
+  { t: "Craftsmen", d: "Portfolio, quotes, scheduling" },
+  { t: "Startups", d: "Landing pages, MVPs, growth" },
+];
+
+export function Industries() {
+  const { t, lang } = useT();
+  const industries = lang === "de" ? industriesDE : industriesEN;
   return (
-    <section className="relative py-24 md:py-28 bg-background overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <Reveal>
-          <div className="relative rounded-3xl border border-white/10 bg-[color:var(--ink)] text-white p-10 md:p-16 overflow-hidden">
-            <div className="absolute inset-0 bg-grid opacity-50" />
-            <div className="absolute -top-32 -right-20 h-[400px] w-[400px] rounded-full bg-accent/25 blur-[120px] orb-drift" />
-            <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-8">
-              <div className="max-w-2xl">
-                <h2 className="font-display text-3xl md:text-5xl font-semibold leading-tight">
-                  {t("cta.title")}
-                </h2>
-                <p className="mt-4 text-white/60 max-w-lg">{t("cta.sub")}</p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/contact" className="contents">
-                  <BtnLink variant="light" size="lg" withArrow>
-                    {t("cta.primary")}
-                  </BtnLink>
-                </Link>
-                <Link to="/pricing" className="contents">
-                  <BtnLink
-                    variant="secondary"
-                    size="lg"
-                    className="!border-white/20 !text-white hover:!bg-white/10 hover:!text-white hover:!border-white/40"
-                  >
-                    {t("cta.secondary")}
-                  </BtnLink>
-                </Link>
+    <section id="industries" className="py-24 md:py-32 bg-background bg-grid-light">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid md:grid-cols-2 gap-8 md:gap-10 items-end mb-12 md:mb-16">
+          <div>
+            <div className="text-xs uppercase tracking-[0.3em] text-accent mb-4">{t("industries.eyebrow")}</div>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-6xl font-semibold text-foreground">
+              {t("industries.title")}
+            </h2>
+          </div>
+          <p className="text-muted-foreground">{t("industries.sub")}</p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border border-border rounded-2xl overflow-hidden">
+          {industries.map((i, idx) => (
+            <div
+              key={i.t}
+              className="group relative bg-card p-6 md:p-8 h-40 md:h-44 flex flex-col justify-between transition-all duration-500 hover:bg-accent hover:text-white cursor-default"
+            >
+              <span className="text-xs text-muted-foreground group-hover:text-white/70 font-mono">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <div className="font-display text-base md:text-lg font-medium">{i.t}</div>
+                <div className="text-xs text-muted-foreground group-hover:text-white/80 mt-1">{i.d}</div>
               </div>
             </div>
-          </div>
-        </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
