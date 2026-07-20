@@ -1,0 +1,39 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Nav } from "@/components/tc/Nav";
+import { Footer } from "@/components/tc/Footer";
+import { About } from "@/components/tc/About";
+import { Process } from "@/components/tc/Process";
+import { PageHeader } from "@/components/tc/PageHeader";
+import { BtnLink } from "@/components/tc/Button";
+import { useT } from "@/lib/i18n";
+
+export const Route = createFileRoute("/about")({
+  head: () => ({
+    meta: [
+      { title: "About — TC Web" },
+      { name: "description", content: "Two founders — Can and Tristan. We build websites, chatbots and automation with craft and care." },
+      { property: "og:title", content: "About — TC Web" },
+      { property: "og:description", content: "Meet Can and Tristan — the two founders behind TC Web." },
+      { property: "og:url", content: "https://tc-web-digital.vercel.app/about" },
+    ],
+    links: [{ rel: "canonical", href: "https://tc-web-digital.vercel.app/about" }],
+  }),
+  component: AboutPage,
+});
+
+function AboutPage() {
+  const { t } = useT();
+  return (
+    <main className="bg-background page-in">
+      <Nav />
+      <PageHeader eyebrow={t("about.eyebrow")} title={<>{t("about.title.a")} <span className="text-accent">{t("about.title.b")}</span></>} subtitle={t("about.body")}>
+        <Link to="/contact" className="contents">
+          <BtnLink variant="light" size="lg" withArrow>{t("nav.cta")}</BtnLink>
+        </Link>
+      </PageHeader>
+      <About />
+      <Process />
+      <Footer />
+    </main>
+  );
+}

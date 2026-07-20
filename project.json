@@ -1,0 +1,147 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Nav } from "@/components/tc/Nav";
+import { Footer } from "@/components/tc/Footer";
+import { PageHeader } from "@/components/tc/PageHeader";
+import { BtnLink } from "@/components/tc/Button";
+import { useT } from "@/lib/i18n";
+
+export const Route = createFileRoute("/pricing")({
+  head: () => ({
+    meta: [
+      { title: "Pricing — TC Web" },
+      { name: "description", content: "Transparent pricing for websites, AI chatbots and automation. Fair prices, no surprises." },
+      { property: "og:title", content: "Pricing — TC Web" },
+      { property: "og:description", content: "Transparent pricing for websites, chatbots and automation." },
+      { property: "og:url", content: "https://tc-web-digital.vercel.app/pricing" },
+    ],
+    links: [{ rel: "canonical", href: "https://tc-web-digital.vercel.app/pricing" }],
+  }),
+  component: PricingPage,
+});
+
+const tiers = [
+  {
+    n: "01",
+    key: "web" as const,
+    from: 100,
+    to: 5000,
+    highlight: false,
+    features: ["Custom design", "SEO-ready", "Mobile-first", "CMS optional", "Analytics", "1 month support"],
+  },
+  {
+    n: "02",
+    key: "bot" as const,
+    from: 100,
+    to: 10000,
+    highlight: true,
+    features: ["Trained on your business", "Multi-channel", "24/7 replies", "Human handover", "Analytics dashboard", "Continuous tuning"],
+  },
+  {
+    n: "03",
+    key: "auto" as const,
+    from: 100,
+    to: 5000,
+    highlight: false,
+    features: ["CRM & email flows", "Reports & invoices", "API integrations", "Custom scripts", "Monitoring", "Documentation"],
+  },
+];
+
+function PricingPage() {
+  const { t } = useT();
+  return (
+    <main className="bg-background page-in">
+      <Nav />
+      <PageHeader
+        eyebrow={t("pricing.eyebrow")}
+        title={t("pricing.title")}
+        subtitle={t("pricing.sub")}
+      >
+        <Link to="/contact" className="contents">
+          <BtnLink variant="light" size="lg" withArrow>{t("pricing.cta")}</BtnLink>
+        </Link>
+      </PageHeader>
+
+      <section className="py-20 md:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid md:grid-cols-3 gap-6">
+            {tiers.map((tier) => (
+              <div
+                key={tier.n}
+                className={`relative rounded-3xl border p-8 md:p-10 flex flex-col transition-all duration-500 hover:-translate-y-1 ${
+                  tier.highlight
+                    ? "bg-[color:var(--ink)] text-white border-transparent shadow-[0_30px_80px_-30px_oklch(0.55_0.11_250_/_0.6)]"
+                    : "bg-card border-border hover:border-[color:var(--ink)]"
+                }`}
+              >
+                {tier.highlight && (
+                  <div className="absolute -top-3 left-8 rounded-full bg-accent text-white text-[10px] uppercase tracking-[0.2em] px-3 py-1">
+                    Popular
+                  </div>
+                )}
+                <div className="flex items-center justify-between mb-6">
+                  <span className={`font-display text-sm ${tier.highlight ? "text-white/50" : "text-muted-foreground"}`}>{tier.n}</span>
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-accent">{t(`services.${tier.key}.tag`)}</span>
+                </div>
+                <h3 className="font-display text-2xl md:text-3xl font-semibold">{t(`services.${tier.key}.title`)}</h3>
+                <p className={`text-sm mt-3 mb-8 ${tier.highlight ? "text-white/70" : "text-muted-foreground"}`}>
+                  {t(`services.${tier.key}.desc`)}
+                </p>
+
+                <div className="mb-8">
+                  <div className="text-xs uppercase tracking-wider text-accent mb-2">{t("pricing.from")}</div>
+                  <div className="font-display text-4xl md:text-5xl font-semibold tabular-nums">
+                    €{tier.from}
+                    <span className={`text-lg font-normal ml-2 ${tier.highlight ? "text-white/50" : "text-muted-foreground"}`}>
+                      – €{tier.to.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className={`space-y-3 mb-8 border-t pt-6 ${tier.highlight ? "border-white/10" : "border-border"}`}>
+                  {tier.features.map((f) => (
+                    <li key={f} className="flex items-start gap-3 text-sm">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-accent shrink-0" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link to="/contact" className="contents">
+                  <BtnLink
+                    variant={tier.highlight ? "light" : "primary"}
+                    size="md"
+                    className="w-full mt-auto"
+                    withArrow
+                  >
+                    {t("pricing.cta")}
+                  </BtnLink>
+                </Link>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-16 rounded-3xl border border-border bg-card p-8 md:p-10">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div>
+                <div className="text-xs uppercase tracking-wider text-accent mb-2">{t("pricing.includes")}</div>
+                <h3 className="font-display text-2xl md:text-3xl font-semibold text-foreground">
+                  {t("pricing.custom")}
+                </h3>
+              </div>
+              <ul className="grid sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
+                {[1, 2, 3, 4].map((i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <span className="h-px w-4 bg-accent" />
+                    {t(`pricing.includes.${i}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}

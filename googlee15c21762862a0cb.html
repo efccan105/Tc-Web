@@ -1,0 +1,32 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Nav } from "@/components/tc/Nav";
+import { Footer } from "@/components/tc/Footer";
+import { Contact } from "@/components/tc/Contact";
+import { PageHeader } from "@/components/tc/PageHeader";
+import { useT } from "@/lib/i18n";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact — TC Web" },
+      { name: "description", content: "Get in touch with TC Web via email or WhatsApp. Free first consultation." },
+      { property: "og:title", content: "Contact — TC Web" },
+      { property: "og:description", content: "Reach TC Web by email or WhatsApp. Free first consultation." },
+      { property: "og:url", content: "https://tc-web-digital.vercel.app/contact" },
+    ],
+    links: [{ rel: "canonical", href: "https://tc-web-digital.vercel.app/contact" }],
+  }),
+  component: ContactPage,
+});
+
+function ContactPage() {
+  const { t } = useT();
+  return (
+    <main className="bg-background page-in">
+      <Nav />
+      <PageHeader eyebrow={t("contact.eyebrow")} title={t("contact.title")} subtitle={t("contact.sub")} />
+      <Contact />
+      <Footer />
+    </main>
+  );
+}
